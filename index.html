@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habit Game | پلنر عادت‌ها</title>
+<style>
+:root{--bg:#f4f2f7;--panel:#fff;--ink:#292536;--muted:#8d8798;--line:#e8e3ee;--accent:#5d9b70;--accent2:#e9f4ec;--purple:#eee9f8;--shadow:0 12px 35px #34234a12}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f6f3f9,#edf4ef);font-family:Tahoma,"Segoe UI",sans-serif;color:var(--ink);padding:26px}
+.wrap{max-width:1450px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}button,select,input{font:inherit}
+button{border:0;border-radius:12px;padding:10px 15px;cursor:pointer;background:var(--accent);color:white;font-weight:700}
+button.secondary{background:#eeeaf3;color:#4b4357}button.danger{background:#faeeee;color:#a84b4b}
+.panel{background:var(--panel);border:1px solid #eee9f1;border-radius:20px;box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.field{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+select,input[type=text]{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:12px;margin-right:auto}
+.stat{background:#faf9fb;border:1px solid var(--line);border-radius:14px;padding:12px 15px}.stat b{font-size:22px;display:block;margin-bottom:3px}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#eeeaf1;border-radius:20px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--accent);width:0;transition:.2s}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:15px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:950px;background:white}
+th,td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);text-align:center;padding:8px 5px}
+thead th{position:sticky;top:0;background:#f5f1f8;z-index:2;font-size:12px;color:#625b6d}
+th:first-child,td:first-child{position:sticky;right:0;z-index:1;background:#fbf9fd}
+thead th:first-child{z-index:3;min-width:255px;text-align:right;padding-right:16px}
+.namecell{text-align:right;min-width:255px;padding:9px 14px}
+.habit{display:flex;align-items:center;gap:10px}.emoji{font-size:19px;width:28px}.habitname{font-weight:700}.small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.day{min-width:37px}.day.weekend{background:#fbf9f6}
+.check{appearance:none;width:22px;height:22px;border:2px solid #a8b5a7;border-radius:5px;display:inline-grid;place-items:center;cursor:pointer;background:white;margin:0;vertical-align:middle}
+.check:checked{background:var(--accent);border-color:var(--accent)}.check:checked:after{content:"✓";color:white;font-size:16px;font-weight:bold}
+tfoot td{background:#f8f6fa;font-weight:700;color:#625b6d;font-size:12px}
+.addrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}.addrow input{min-width:170px}.hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.9}
+.rowtools{display:flex;gap:5px;margin-right:auto}.habit>div:nth-child(2){min-width:0}
+.edit-emoji{width:52px;text-align:center;padding:8px 4px!important}.edit-name{width:150px}
+#status{font-size:12px;color:var(--accent);margin-top:6px}#status.err{color:#a84b4b;font-weight:700}.mini{padding:5px 8px;font-size:11px;border-radius:8px;background:#f0edf4;color:#5e5668}
+.modal{position:fixed;inset:0;background:#29253666;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}.modal[hidden]{display:none}
+.modal>div{background:#fff;border-radius:18px;padding:20px;max-width:360px;width:100%;line-height:1.9}.modal .actions{margin-top:14px}
+@media print{.modal{display:none!important}}
+@media(max-width:700px){body{padding:12px}.stats{width:100%;margin:0}.top{align-items:flex-start}h1{font-size:21px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:10px 8px}thead th:first-child,.namecell{min-width:165px;max-width:185px;padding:6px 8px}.habit{gap:5px;flex-wrap:wrap}.emoji{width:22px}.habitname{font-size:12px}.small{display:none}.habit>div:nth-child(2){flex:1}.rowtools{width:100%;justify-content:flex-end}.edit-name{width:90px}.edit-emoji{width:40px}}
+@media print{body{background:white;padding:0}.actions,.addrow,.rowtools,.hint,#status{display:none!important}.panel{box-shadow:none;border:0;padding:5px}.table-wrap{overflow:visible}table{min-width:0;font-size:9px}.day{min-width:0}th,td{padding:4px 2px}.check{width:15px;height:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div><h1>🎮 پلنر عادت‌ها</h1><div class="sub">هر روز یک قدم؛ زنجیره‌ی پیشرفتت را کامل کن.</div><div id="status" role="status">✓ ذخیره‌ی خودکار فعال است</div></div>
+  <div class="actions"><button class="secondary" id="export">⬇ پشتیبان‌گیری</button><button class="secondary" id="import">⬆ بازیابی</button><input id="file" type="file" accept=".json,application/json" hidden><button class="secondary" onclick="window.print()">🖨 چاپ / ذخیره PDF</button><button class="secondary" id="resetMonth">پاک‌کردن تیک‌های این ماه</button></div>
+ </header>
+ <section class="panel">
+  <div class="controls">
+   <label class="field">سال <select id="year"></select></label>
+   <label class="field">ماه <select id="month"></select></label>
+   <div class="stats">
+    <div class="stat"><b id="done">۰</b><span>تیک‌های ثبت‌شده</span></div>
+    <div class="stat"><b id="rate">۰٪</b><span>درصد پیشرفت ماه</span><div class="progress"><i id="bar"></i></div></div>
+    <div class="stat"><b id="streak">۰</b><span>عادت‌های فعال</span></div>
+   </div>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="table-wrap"><table id="tracker"></table></div>
+  <div class="addrow">
+   <input id="newEmoji" type="text" maxlength="4" placeholder="ایموجی (مثلاً 📚)" style="width:115px">
+   <input id="newHabit" type="text" placeholder="نام عادت جدید">
+   <button id="add">＋ افزودن عادت</button>
+  </div>
+  <div class="hint">راهنما: برای هر روزی که عادت را انجام دادی، مربع همان روز را تیک بزن. اطلاعات به‌صورت خودکار در همین مرورگر ذخیره می‌شود. با انتخاب ماه و سال، جدول همان ماه نمایش داده می‌شود.</div>
+ </section>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalText" hidden><div><div id="modalText"></div><div class="actions"><button id="modalOk"></button><button class="secondary" id="modalCancel">انصراف</button></div></div></div>
+<script>
+const faMonths=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+// تبدیل تاریخ شمسی و میلادی (الگوریتم jalaali)
+const div=(a,b)=>Math.trunc(a/b),mod=(a,b)=>a-Math.trunc(a/b)*b;
+function jalCal(jy){
+ const br=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+ const gy=jy+621;let leapJ=-14,jp=br[0],jump=0;
+ for(let i=1;i<br.length;i++){const jm=br[i];jump=jm-jp;if(jy<jm)break;leapJ+=div(jump,33)*8+div(mod(jump,33),4);jp=jm}
+ let n=jy-jp;
+ leapJ+=div(n,33)*8+div(mod(n,33)+3,4);
+ if(mod(jump,33)===4&&jump-n===4)leapJ++;
+ const march=20+leapJ-(div(gy,4)-div((div(gy,100)+1)*3,4)-150);
+ if(jump-n<6)n=n-jump+div(jump+4,33)*33;
+ let leap=mod(mod(n+1,33)-1,4);if(leap===-1)leap=4;
+ return {gy,march,leap:leap===0};
+}
+// تاریخ میلادی معادل یک روز شمسی (m از ۱ تا ۱۲)
+function toDate(jy,jm,jd){const r=jalCal(jy);return new Date(r.gy,2,r.march+(jm-1)*31-div(jm,7)*(jm-7)+jd-1,12)}
+function toJalali(date){
+ const t=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+ let y=t.getFullYear()-621;
+ if(t<toDate(y,1,1))y--;
+ let n=Math.round((t-toDate(y,1,1))/864e5);
+ if(n<186)return {y,m:1+div(n,31),d:n%31+1};
+ n-=186;return {y,m:7+div(n,30),d:n%30+1};
+}
+function monthLength(y,m){return m<=6?31:m<=11?30:jalCal(y).leap?30:29}
+const defaultHabits=[
+ ['⏰','بیدار شدن به‌موقع'],['🧘','مدیتیشن'],['📚','یک ساعت کتاب‌خوانی'],['🪥','رسیدگی به خود'],['💊','مصرف مکمل طبق برنامه'],['🙏','شکرگزاری'],['🏃','پیاده‌روی یا ورزش'],['💪','تمرین و فعالیت بدنی'],['🌱','یادگیری یک مهارت']
+];
+let habits=JSON.parse(localStorage.getItem('habitGameHabits')||'null')||defaultHabits.map((x,i)=>({id:i+1,emoji:x[0],name:x[1]}));
+const $=id=>document.getElementById(id);
+const year=$('year'),month=$('month');
+// تیک‌ها با کلید شمسی ذخیره می‌شوند: سال-ماه-عادت-روز
+let checks=JSON.parse(localStorage.getItem('habitGameChecksJalali')||'null');
+if(!checks){
+ // انتقال یک‌باره‌ی تیک‌های نسخه‌ی قبلی (میلادی)؛ داده‌ی قدیمی دست‌نخورده می‌ماند
+ checks={};
+ const old=JSON.parse(localStorage.getItem('habitGameChecks')||'{}');
+ Object.keys(old).forEach(k=>{
+  const p=k.match(/^(\d{4})-(\d{2})-(\d+)-(\d+)$/);
+  if(!p||!old[k])return;
+  const j=toJalali(new Date(+p[1],+p[2]-1,+p[4]));
+  checks[`${j.y}-${pad(j.m)}-${p[3]}-${j.d}`]=true;
+ });
+ localStorage.setItem('habitGameChecksJalali',JSON.stringify(checks));
+}
+const today=toJalali(new Date());
+const years=new Set(Object.keys(checks).map(k=>+k.split('-')[0]));
+for(let y=today.y-2;y<=today.y+3;y++)years.add(y);
+[...years].sort((a,b)=>a-b).forEach(y=>{let o=document.createElement('option');o.value=y;o.textContent=fa(y);year.append(o)});
+year.value=today.y;
+faMonths.forEach((m,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=m;month.append(o)});
+month.value=today.m;
+function pad(n){return String(n).padStart(2,'0')}
+function key(){return year.value+'-'+pad(month.value)}
+let editing=null;
+function status(text,err){$('status').textContent=text;$('status').className=err?'err':''}
+function save(){
+ try{
+  localStorage.setItem('habitGameHabits',JSON.stringify(habits));localStorage.setItem('habitGameChecksJalali',JSON.stringify(checks));
+  status('✓ ذخیره شد — '+new Date().toLocaleTimeString('fa-IR'));
+ }catch(e){status('⚠ ذخیره نشد! حافظه‌ی مرورگر پر یا غیرفعال است. پشتیبان بگیرید.',true)}
+}
+function render(){
+ const days=monthLength(+year.value,+month.value),k=key();
+ let html='<thead><tr><th>عادت‌های روزانه</th>';
+ for(let d=1;d<=days;d++){let dt=toDate(+year.value,+month.value,d);let weekend=dt.getDay()===5;html+=`<th class="day ${weekend?'weekend':''}">${fa(d)}<br><span style="font-weight:400">${['ی','د','س','چ','پ','ج','ش'][dt.getDay()]}</span></th>`}
+ html+='<th>مجموع</th></tr></thead><tbody>';
+ let total=0,possible=habits.length*days;
+ habits.forEach(h=>{
+  let count=0;const num=fa(habits.indexOf(h)+1);
+  html+='<tr><td class="namecell"><div class="habit">';
+  if(editing===h.id)html+=`<input type="text" class="edit-emoji" maxlength="8" aria-label="ایموجی" value="${escapeHtml(h.emoji)}"><input type="text" class="edit-name" aria-label="نام عادت" value="${escapeHtml(h.name)}"><div class="rowtools"><button class="mini" data-close>تمام</button></div>`;
+  else html+=`<span class="emoji">${escapeHtml(h.emoji)}</span><div><span class="habitname">${escapeHtml(h.name)}</span><span class="small">عادت شماره ${num}</span></div><div class="rowtools"><button class="mini" data-edit="${h.id}" title="ویرایش" aria-label="ویرایش">✏️</button><button class="mini" data-del="${h.id}" title="حذف" aria-label="حذف">🗑</button></div>`;
+  html+='</div></td>';
+  for(let d=1;d<=days;d++){let ck=`${k}-${h.id}-${d}`,on=!!checks[ck];if(on)count++;html+=`<td class="day"><input class="check" type="checkbox" aria-label="${escapeHtml(h.name)} روز ${fa(d)}" data-key="${ck}" ${on?'checked':''}></td>`}
+  total+=count;html+=`<td>${fa(count)} از ${fa(days)}</td></tr>`;
+ });
+ html+='</tbody><tfoot><tr><td>مجموع انجام‌شده</td>';
+ for(let d=1;d<=days;d++){let n=habits.reduce((s,h)=>s+(checks[`${k}-${h.id}-${d}`]?1:0),0);html+=`<td>${n?fa(n):'·'}</td>`}
+ html+=`<td>${fa(total)}</td></tr></tfoot>`;
+ const scroll=document.querySelector('.table-wrap'),left=scroll.scrollLeft;
+ $('tracker').innerHTML=html;
+ scroll.scrollLeft=left;
+ $('done').textContent=fa(total);$('rate').textContent=fa(possible?Math.round(total/possible*100):0)+'٪';$('bar').style.width=(possible?total/possible*100:0)+'%';$('streak').textContent=fa(habits.length);
+ document.querySelectorAll('.check').forEach(c=>c.addEventListener('change',()=>{checks[c.dataset.key]=c.checked;save();render()}));
+ document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+  const h=habits.find(h=>h.id==b.dataset.del);
+  ask(`عادت «${h.name}» و همه‌ی تیک‌هایش در تمام ماه‌ها حذف شود؟`,'حذف',()=>{
+  habits=habits.filter(x=>x!==h);
+  Object.keys(checks).forEach(k=>{if(k.split('-')[2]==h.id)delete checks[k]});
+  save();render();
+  });
+ }));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{editing=+b.dataset.edit;render();document.querySelector('.edit-name').focus()}));
+ const name=document.querySelector('.edit-name'),emoji=document.querySelector('.edit-emoji');
+ if(name){
+  const h=habits.find(h=>h.id===editing);
+  const done=()=>{editing=null;render()};
+  // هر حرف بلافاصله ذخیره می‌شود؛ مقدار خالی جایگزین مقدار قبلی نمی‌شود
+  name.oninput=()=>{if(name.value.trim()){h.name=name.value.trim();save()}};
+  emoji.oninput=()=>{if(emoji.value.trim()){h.emoji=emoji.value.trim();save()}};
+  name.onkeydown=emoji.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape')done()};
+  document.querySelector('[data-close]').onclick=done;
+ }
+}
+// پنجره‌ی داخل صفحه؛ confirm و alert مرورگر در بعضی محیط‌ها مسدود می‌شوند
+function ask(text,okLabel,onOk){
+ $('modalText').textContent=text;$('modalOk').textContent=okLabel||'باشه';$('modalCancel').hidden=!onOk;$('modal').hidden=false;
+ const close=()=>$('modal').hidden=true;
+ $('modalOk').onclick=()=>{close();if(onOk)onOk()};$('modalCancel').onclick=close;
+ (onOk?$('modalCancel'):$('modalOk')).focus();
+}
+function fa(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('add').onclick=()=>{let name=$('newHabit').value.trim();if(!name){ask('نام عادت را وارد کن.');return}let emoji=$('newEmoji').value.trim()||'⭐';habits.push({id:Date.now(),emoji,name});$('newHabit').value='';$('newEmoji').value='';save();render()};
+$('newHabit').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
+year.onchange=render;month.onchange=render;
+$('export').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'habitGame',habits,checks})],{type:'application/json'}));
+ const t=toJalali(new Date());a.download=`habit-backup-${t.y}-${pad(t.m)}-${pad(t.d)}.json`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ const f=$('file').files[0];$('file').value='';if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());
+  const ok=data.app==='habitGame'&&Array.isArray(data.habits)&&data.habits.every(h=>Number.isInteger(h.id)&&typeof h.name==='string'&&typeof h.emoji==='string')&&data.checks&&Object.keys(data.checks).every(k=>/^\d{4}-\d{2}-\d+-\d+$/.test(k));
+  if(!ok)throw 0;
+  ask('اطلاعات فعلی با اطلاعات فایل پشتیبان جایگزین شود؟','جایگزین کن',()=>{habits=data.habits;checks=data.checks;editing=null;save();render()});
+ }catch(e){ask('این فایل پشتیبان معتبر نیست.')}
+};
+// اگر پلنر در دو زبانه باز باشد، تغییرات هم‌خوان می‌مانند
+window.addEventListener('storage',()=>{
+ habits=JSON.parse(localStorage.getItem('habitGameHabits')||'null')||habits;
+ checks=JSON.parse(localStorage.getItem('habitGameChecksJalali')||'null')||checks;
+ render();
+});
+$('resetMonth').onclick=()=>{ask('تمام تیک‌های این ماه پاک شوند؟','پاک کن',()=>{let prefix=key()+'-';Object.keys(checks).forEach(k=>{if(k.startsWith(prefix))delete checks[k]});save();render()})};
+render();
+</script>
+</body></html>
